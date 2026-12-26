@@ -1,0 +1,8 @@
+[Unit]
+Description=Sample devbox temperatures and publish them to Home Assistant
+
+[Service]
+Type=oneshot
+UMask=0077
+TimeoutStartSec=45
+ExecStart=/usr/bin/python3 %h/.local/share/fleet-temperature/monitor.py sample

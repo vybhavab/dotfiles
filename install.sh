@@ -52,6 +52,7 @@ ALL_PACKAGES=(
     macos_defaults
     effect_solutions
 #    pi_backup
+#    fleet_temperature
     asimov
 )
 
@@ -99,6 +100,7 @@ AVAILABLE PACKAGES:
     macos_defaults   macOS system defaults (macOS only)
     effect_solutions Effect-TS solutions CLI + source
     pi_backup        Photo backup to Raspberry Pi (macOS only)
+    fleet_temperature  Report CPU/NVMe temperatures to Home Assistant (Linux only)
 
 EXAMPLES:
     FILTER="nvim zsh tmux" ./install.sh
@@ -562,6 +564,23 @@ pkg_pi_backup() {
     launchctl unload "$HOME/Library/LaunchAgents/com.vybhavab.photos-backup.plist" 2>/dev/null || true
     rm -f "$HOME/Library/LaunchAgents/com.vybhavab.photos-backup.plist"
     ok "photo backup agent disabled (run backup-photos manually if needed)"
+}
+
+pkg_fleet_temperature() {
+    [ "$PLATFORM" != "linux" ] && return 0
+
+    # Copied, not linked: monitor.py keeps its database and the secret webhook
+    # URL next to its real path, which must stay outside this repo.
+    local dest="$HOME/.local/share/fleet-temperature"
+    local units="$HOME/.config/systemd/user"
+    mkdir -p "$dest" "$units"
+    chmod 700 "$dest"
+    install -m 600 "$DOTFILES/fleet-temperature/monitor.py" "$dest/monitor.py"
+    install -m 644 "$DOTFILES/fleet-temperature/fleet-temperature.service" "$units/"
+    install -m 644 "$DOTFILES/fleet-temperature/fleet-temperature.timer" "$units/"
+    systemctl --user daemon-reload
+    systemctl --user enable --now fleet-temperature.timer
+    [ -f "$dest/webhook" ] || warn "no $dest/webhook: recording locally only until it holds this host's Home Assistant webhook URL (mode 0600)"
 }
 
 pkg_macos_defaults() {

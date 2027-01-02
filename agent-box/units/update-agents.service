@@ -1,0 +1,8 @@
+[Unit]
+Description=Update Codex and Claude Code to their latest releases
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/lib/agent-box/update-agents
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+TimeoutStartSec=15min

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for Codex and Claude Code updates each day
+
+[Timer]
+OnCalendar=*-*-* 05:00
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

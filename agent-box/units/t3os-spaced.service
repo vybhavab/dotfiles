@@ -1,0 +1,14 @@
+# Creates a private screen per agent session and deletes it 30 minutes after the session ends.
+[Unit]
+Description=Agent screens daemon (t3os-space)
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/lib/agent-box/t3os-space daemon
+# Not on-failure: a SIGTERM from another program counts as a clean end.
+Restart=always
+RestartSec=5
+# To share the screens on the tailnet, run `sudo tailscale set --operator=$USER` once and add:
+# Environment=T3OS_SHARE_TAILNET=1
+
+[Install]
+WantedBy=default.target

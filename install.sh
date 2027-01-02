@@ -53,6 +53,7 @@ ALL_PACKAGES=(
     effect_solutions
 #    pi_backup
 #    fleet_temperature
+#    agent_box
     asimov
 )
 
@@ -101,6 +102,7 @@ AVAILABLE PACKAGES:
     effect_solutions Effect-TS solutions CLI + source
     pi_backup        Photo backup to Raspberry Pi (macOS only)
     fleet_temperature  Report CPU/NVMe temperatures to Home Assistant (Linux only)
+    agent_box        Agent screens, tools and limits for coding agents (Omarchy only)
 
 EXAMPLES:
     FILTER="nvim zsh tmux" ./install.sh
@@ -581,6 +583,16 @@ pkg_fleet_temperature() {
     systemctl --user daemon-reload
     systemctl --user enable --now fleet-temperature.timer
     [ -f "$dest/webhook" ] || warn "no $dest/webhook: recording locally only until it holds this host's Home Assistant webhook URL (mode 0600)"
+}
+
+pkg_agent_box() {
+    if ! command -v omarchy &>/dev/null; then
+        warn "agent_box is for Omarchy only"
+        return 0
+    fi
+
+    sudo "$DOTFILES/agent-box/root.sh"
+    "$DOTFILES/agent-box/setup.sh"
 }
 
 pkg_macos_defaults() {

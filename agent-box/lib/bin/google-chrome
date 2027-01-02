@@ -1,0 +1,21 @@
+#!/bin/sh
+# Chrome on an agent screen (:101 and up). agent-shell.sh and t3os-space put this folder on
+# the PATH only there. Each screen needs its own profile: Chrome sends a URL to the first
+# browser with the same profile, even on another display, so it would open on the real desktop.
+# Adapted from pingdotgg/t3os (MIT, see LICENSE.t3os).
+screen=${DISPLAY%.0}
+case "$screen $*" in
+  *" --headless"*) ;;
+  :1[0-9][0-9]" "*)
+    space=$HOME/.cache/t3os/spaces/$((${screen#:} - 100))
+    if [ -d "$space" ]; then
+      case " $*" in *" --user-data-dir"*) ;; *) set -- "--user-data-dir=$space/chrome" "$@" ;; esac
+      case " $*" in *" --window-"* | *" --start-"* | *" --kiosk"*) ;; *) set -- --start-maximized "$@" ;; esac
+      # Not google-chrome-stable, which adds the Wayland flags of ~/.config/chrome-flags.conf.
+      # No extensions: a password manager that installs itself in each new profile can connect to
+      # its unlocked app.
+      exec /opt/google/chrome/google-chrome --ozone-platform=x11 --password-store=basic --disable-extensions \
+        --no-first-run --no-default-browser-check "$@"
+    fi ;;
+esac
+exec /usr/bin/google-chrome-stable "$@"

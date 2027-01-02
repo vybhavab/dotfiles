@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# T3 Code runs these CLIs without an interactive session to update them. Running sessions
+# keep their version. Try both, even if one fails.
+# Adapted from pingdotgg/t3os (MIT, see LICENSE.t3os).
+set -uo pipefail
+export CODEX_NON_INTERACTIVE=1
+failed=0
+# Not `codex update`: it restarts the background server of open Codex terminals inside this
+# service, and systemd stops it when this script ends. This is the installer that it runs.
+if [[ $(readlink -f "$HOME/.local/bin/codex") == */packages/standalone/* ]]; then
+  { installer=$(curl -fsSL https://chatgpt.com/codex/install.sh) && sh <<<"$installer"; } || failed=1
+fi
+if [[ -x $HOME/.local/bin/claude ]]; then
+  "$HOME/.local/bin/claude" install latest || failed=1
+fi
+exit "$failed"
